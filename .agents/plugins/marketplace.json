@@ -1,0 +1,20 @@
+{
+  "name": "whatsapp-locale-codex",
+  "interface": {
+    "displayName": "WhatsApp Locale"
+  },
+  "plugins": [
+    {
+      "name": "whatsapp-locale",
+      "source": {
+        "source": "local",
+        "path": "./plugins/whatsapp-locale"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Communication"
+    }
+  ]
+}

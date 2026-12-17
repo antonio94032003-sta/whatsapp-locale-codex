@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "whatsapp-locale",
+  "version": "1.1.0",
+  "description": "Leggi le chat e gli allegati WhatsApp e prepara risposte di testo.",
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "WhatsApp Locale",
+        "shortDescription": "Chat e allegati WhatsApp",
+        "longDescription": "Cerca i messaggi WhatsApp sincronizzati, leggi gli allegati sul PC e approva le risposte dal pannello locale.",
+        "category": "Communication"
+      }
+    }
+  }
+}

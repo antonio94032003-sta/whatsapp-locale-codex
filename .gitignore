@@ -1,0 +1,8 @@
+/plugins/whatsapp-locale/bin/
+**/store/
+**/credentials.json
+**/credentials-*.tmp
+**/.env
+**/*.db
+**/*.db-shm
+**/*.db-wal
