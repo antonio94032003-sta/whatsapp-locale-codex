@@ -6,13 +6,11 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"log"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
 	"time"
-
 )
 
 // toolHeader tells the bridge which MCP tool a request came from.
@@ -204,53 +202,29 @@ func sendMediaFile(tool, recipient, filePath, filename string) (bool, map[string
 	return success, result
 }
 
-func DownloadMedia(messageID, chatJID string) (string, error) {
-	token, err := GetOrRefreshJwtToken()
-	if err != nil {
-		return "", fmt.Errorf("authentication failed: %w", err)
-	}
+type downloadedMedia struct {
+	Success   bool   `json:"success"`
+	Message   string `json:"message"`
+	Path      string `json:"path"`
+	MediaType string `json:"media_type"`
+}
 
+func downloadMedia(tool, messageID, chatJID string) (downloadedMedia, error) {
 	payload := map[string]string{
 		"message_id": messageID,
 		"chat_jid":   chatJID,
 	}
-
-	body, _ := json.Marshal(payload)
-	req, _ := http.NewRequest("POST", apiBaseURL+"/download", bytes.NewBuffer(body))
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Authorization", fmt.Sprintf("Bearer %s", token))
-	req.Header.Set(toolHeader, "download_media")
-
-	client := &http.Client{Timeout: apiTimeout}
-	resp, err := client.Do(req)
+	data, err := callAPI(tool, http.MethodPost, "/download", payload)
 	if err != nil {
-		return "", err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		body, _ := io.ReadAll(resp.Body)
-		return "", fmt.Errorf("HTTP %d - %s", resp.StatusCode, string(body))
+		return downloadedMedia{}, err
 	}
 
-	var result map[string]interface{}
-	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
-		return "", err
+	var result downloadedMedia
+	if err := json.Unmarshal(data, &result); err != nil {
+		return downloadedMedia{}, err
 	}
-
-	if success, ok := result["success"].(bool); !ok || !success {
-		msg, _ := result["message"].(string)
-		if msg == "" {
-			msg = "Unknown error"
-		}
-		return "", errors.New(msg)
+	if !result.Success || result.Path == "" {
+		return downloadedMedia{}, fmt.Errorf("no downloaded file: %s", result.Message)
 	}
-
-	path, ok := result["path"].(string)
-	if !ok || path == "" {
-		return "", errors.New("no path returned")
-	}
-
-	log.Printf("Media downloaded: %s", path)
-	return path, nil
+	return result, nil
 }

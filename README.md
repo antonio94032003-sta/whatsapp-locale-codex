@@ -1,6 +1,6 @@
 # WhatsApp Locale for Codex
 
-A community plugin for Codex on Windows. Use your personal WhatsApp account to find synced chats, read messages and attachments, and prepare text replies. Sending starts in approval mode. Review and approve outgoing messages in the local dashboard.
+A community plugin for Codex on Windows. Use your personal WhatsApp account to find synced chats, read messages and attachments, transcribe voice messages on your PC, and prepare text replies. Sending starts in approval mode. Review and approve outgoing messages in the local dashboard.
 
 This independent project uses an unofficial WhatsApp connection. WhatsApp changes can affect pairing and sync. Check the [WhatsApp terms that apply to you](https://www.whatsapp.com/legal/) before using it. Availability is limited to local Codex sessions on the Windows PC running the bridge.
 
@@ -18,6 +18,8 @@ codex plugin add whatsapp-locale@whatsapp-locale-codex
 
 Wait for the build to complete successfully before installing. Restart the desktop app if its plugin list has already been loaded.
 
+To update an existing copy, close the bridge, update the source in the registered folder, rerun `Build.cmd` and `codex plugin add whatsapp-locale@whatsapp-locale-codex`, then restart the bridge. Your pairing state is stored separately from the source folder.
+
 ## Link your account
 
 1. Run **Avvia WhatsApp.cmd** and leave its window open.
@@ -27,6 +29,16 @@ Wait for the build to complete successfully before installing. Restart the deskt
 To read an attachment, ask Codex to read the attachment from the appropriate chat. The plugin downloads it locally, where Codex can open it with a reader for that format. The available history and attachments depend on what WhatsApp syncs to the linked device.
 
 To send a reply, ask Codex to draft it and authorize it to queue the text. In the local dashboard, open **Approvals**, verify the recipient and text, and approve the send.
+
+## Transcribe voice messages
+
+From PowerShell in the repository root, run the one-time setup:
+
+```powershell
+& '.\Configura Trascrizione.ps1'
+```
+
+The script downloads about 314 MB of checksummed files. It installs [whisper.cpp](https://github.com/ggml-org/whisper.cpp), a [multilingual Whisper model](https://huggingface.co/ggerganov/whisper.cpp), and [FFmpeg](https://ffmpeg.org/) in the local data folder. Ask Codex to “Transcribe the latest voice message in my chat with Luca.” Audio conversion and transcription run on your PC. The transcript is returned to the Codex conversation.
 
 ## Data and removal
 
@@ -45,4 +57,4 @@ To erase any remaining local data, remove the local data folder after shutting d
 
 This source distribution includes the plugin and its Windows launcher. The bridge and MCP implementation are adapted from [whatsapp-mcp-go at af005a9](https://github.com/iamatulsingh/whatsapp-mcp-go/tree/af005a926c98989461520b6d492e5bb89a87a0ef), which is based on [whatsapp-mcp](https://github.com/lharries/whatsapp-mcp). See [LICENSE](LICENSE) for the upstream MIT notice. Go modules and checksums are recorded in each source module. Dependencies have their own licenses, including [MPL-2.0 for whatsmeow](https://github.com/tulir/whatsmeow/blob/main/LICENSE) and [GPL-3.0 for libsignal](https://github.com/tulir/libsignal/blob/v0.2.2/LICENSE). The source package leaves Go dependencies and built executables out of the archive.
 
-For a GitHub release, tag the source as `v1.1.0` and use the generated source archive or attach the prepared source ZIP. Users extract or clone the source and build locally from the instructions above.
+The [GitHub releases](https://github.com/antonio94032003-sta/whatsapp-locale-codex/releases) provide source archives. Build the version you downloaded using the instructions above.

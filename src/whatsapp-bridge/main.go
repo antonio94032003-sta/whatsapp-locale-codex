@@ -36,7 +36,6 @@ import (
 	"go.mau.fi/whatsmeow/socket"
 
 	_ "github.com/lib/pq"
-	_ "modernc.org/sqlite"
 	"go.mau.fi/whatsmeow"
 	"go.mau.fi/whatsmeow/proto/waE2E"
 	"go.mau.fi/whatsmeow/proto/waHistorySync"
@@ -46,6 +45,7 @@ import (
 	"go.mau.fi/whatsmeow/types/events"
 	waLog "go.mau.fi/whatsmeow/util/log"
 	"google.golang.org/protobuf/proto"
+	_ "modernc.org/sqlite"
 )
 
 type MessageInteraction struct {
@@ -1050,10 +1050,11 @@ type DownloadMediaRequest struct {
 
 // DownloadMediaResponse represents the response for the download media API
 type DownloadMediaResponse struct {
-	Success  bool   `json:"success"`
-	Message  string `json:"message"`
-	Filename string `json:"filename,omitempty"`
-	Path     string `json:"path,omitempty"`
+	Success   bool   `json:"success"`
+	Message   string `json:"message"`
+	Filename  string `json:"filename,omitempty"`
+	Path      string `json:"path,omitempty"`
+	MediaType string `json:"media_type,omitempty"`
 }
 
 // StoreMediaInfo Store additional media info in the database
@@ -1441,10 +1442,11 @@ func newAPI(wa *session, messageStore *MessageStore, state *wastate.State, ctl *
 		}
 
 		json.NewEncoder(w).Encode(DownloadMediaResponse{
-			Success:  true,
-			Message:  fmt.Sprintf("Successfully downloaded %s media", mediaType),
-			Filename: filename,
-			Path:     path,
+			Success:   true,
+			Message:   fmt.Sprintf("Successfully downloaded %s media", mediaType),
+			Filename:  filename,
+			Path:      path,
+			MediaType: mediaType,
 		})
 	})
 
